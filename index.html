@@ -1593,7 +1593,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 1rem;
+            flex-wrap: wrap;
+            gap: 0.75rem 1rem;
             padding: 0.7rem 1.6rem 0.2rem;
             font-size: 0.86rem;
             color: #C9C5E8;
@@ -1601,6 +1602,7 @@
 
         .modal-dots {
             display: flex;
+            flex-wrap: wrap;
             gap: 6px;
             align-items: center
         }
@@ -2775,13 +2777,23 @@
                 title: "Social Media Designs",
                 tools: "Adobe Photoshop · Adobe Illustrator · Canva",
                 desc: "Bold, scroll-stopping social media carousels, posters and campaign creatives.",
-                cover: "images/social-media.jpg",
+                cover: "images/social 1.png",
                 cardClass: "w2",
                 icon: "layout-template",
                 media: [
-                    { type: "image", src: "images/social-1.jpg", caption: "Instagram Campaign Poster" },
-                    { type: "image", src: "images/social-2.jpg", caption: "Product Launch Carousel" },
-                    { type: "image", src: "images/social-3.jpg", caption: "Promotional Ad Creative" }
+                    { type: "image", src: "images/social 1.png", caption: "Social Media Design 1" },
+                    { type: "image", src: "images/social 2.png", caption: "Social Media Design 2" },
+                    { type: "image", src: "images/social 3.png", caption: "Social Media Design 3" },
+                    { type: "image", src: "images/social 4.png", caption: "Social Media Design 4" },
+                    { type: "image", src: "images/social 5.png", caption: "Social Media Design 5" },
+                    { type: "image", src: "images/social 6.png", caption: "Social Media Design 6" },
+                    { type: "image", src: "images/social 7.png", caption: "Social Media Design 7" },
+                    { type: "image", src: "images/social 8.png", caption: "Social Media Design 8" },
+                    { type: "image", src: "images/social 9.png", caption: "Social Media Design 9" },
+                    { type: "image", src: "images/social 10.png", caption: "Social Media Design 10" },
+                    { type: "image", src: "images/social 11.png", caption: "Social Media Design 11" },
+                    { type: "image", src: "images/social 12.png", caption: "Social Media Design 12" },
+                    { type: "image", src: "images/social 13.png", caption: "Social Media Design 13" }
                 ]
             },
             {
@@ -2857,6 +2869,18 @@
         let lastFocusedEl = null;
 
         const RATING_LABELS = ["Tap a star to rate", "Poor", "Fair", "Good", "Very good", "Excellent"];
+
+        function getImageCandidates(src) {
+            const match = src.match(/^(.*)\.(png|jpe?g|webp)$/i);
+            if (!match) return [src];
+            const base = match[1];
+            const ext = "." + match[2].toLowerCase();
+            const list = [src];
+            [".png", ".jpg", ".jpeg", ".webp"].forEach(e => {
+                if (e !== ext) list.push(base + e);
+            });
+            return list;
+        }
 
         document.addEventListener("DOMContentLoaded", () => {
             setupMenu();
@@ -2993,7 +3017,7 @@
 
             scroller.innerHTML = items.map(p => `
         <button type="button" class="work-card ${p.cardClass}" data-project-id="${p.id}">
-          <img class="work-img" src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.title)} by P Sai Praneeth" loading="lazy" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()">
+          <img class="work-img" data-src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.title)} by P Sai Praneeth" loading="lazy">
           <div class="work-icon"><i data-lucide="${p.icon}"></i></div>
           <div class="work-tag">${escapeHtml(p.tag)}</div>
           <h3>${escapeHtml(p.title)}</h3>
@@ -3004,6 +3028,21 @@
       `).join("");
 
             scroller.querySelectorAll("[data-project-id]").forEach(card => {
+                const img = card.querySelector(".work-img");
+                if (img) {
+                    const candidates = getImageCandidates(img.getAttribute("data-src") || "");
+                    let idx = 0;
+                    img.addEventListener("load", () => card.classList.add("has-img"));
+                    img.addEventListener("error", () => {
+                        idx++;
+                        if (idx < candidates.length) {
+                            img.src = candidates[idx];
+                        } else {
+                            img.remove();
+                        }
+                    });
+                    img.src = candidates[0];
+                }
                 card.addEventListener("click", () => openLightbox(card.dataset.projectId, 0, card));
                 if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
                     attachTilt(card, 5);
@@ -3190,15 +3229,22 @@
                     stageEl.innerHTML = buildPlaceholderHtml("film", item.caption || "MP4 Video Showcase", "Host your MP4 on Cloudinary (free) or in a videos/ folder and paste its URL in PORTFOLIO_PROJECTS.", "type: 'video', url: 'https://.../reel.mp4'");
                 }
             } else {
+                const candidates = getImageCandidates(item.src);
+                let idx = 0;
                 const img = document.createElement("img");
-                img.src = item.src;
                 img.alt = item.caption || project.title;
                 img.onerror = () => {
-                    stageEl.innerHTML = buildPlaceholderHtml("image", item.caption || project.title, "Drop your artwork image into the matching path below to display it automatically.", item.src);
-                    if (window.lucide) { lucide.createIcons(); }
+                    idx++;
+                    if (idx < candidates.length) {
+                        img.src = candidates[idx];
+                    } else {
+                        stageEl.innerHTML = buildPlaceholderHtml("image", item.caption || project.title, "Drop your artwork image into the matching path below to display it automatically.", item.src);
+                        if (window.lucide) { lucide.createIcons(); }
+                    }
                 };
                 stageEl.innerHTML = "";
                 stageEl.appendChild(img);
+                img.src = candidates[0];
             }
 
             if (window.lucide) { lucide.createIcons(); }
